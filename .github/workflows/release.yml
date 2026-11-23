@@ -1,0 +1,73 @@
+# Ein Tag `v14.2612.1` baut das Zip, legt das Release an und meldet es Foundry.
+#
+# Die Version steht in der module.json, nicht im Tag. Der Tag loest nur aus.
+# Der Schritt "Tag und Manifest vergleichen" bricht ab, wenn beide auseinander
+# laufen: Foundry bietet ein Update anhand der Nummer im Manifest an, und ein
+# Release, in dem eine andere Nummer steckt, waere fuer jeden Nutzer unsichtbar.
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code holen
+        uses: actions/checkout@v4
+
+      - name: Tag und Manifest vergleichen
+        run: |
+          MANIFEST=$(jq -r .version module.json)
+          TAG="${GITHUB_REF_NAME#v}"
+          echo "module.json: $MANIFEST, Tag: $TAG"
+          if [ "$MANIFEST" != "$TAG" ]; then
+            echo "::error::module.json sagt $MANIFEST, der Tag sagt $TAG. Foundry richtet sich nach dem Manifest, dieses Release kaeme bei niemandem an."
+            exit 1
+          fi
+
+      # Sprachdateien und das Saeubern beim Einfuegen. Ein Fehler haelt das
+      # Release auf, bevor es bei jemandem ankommt.
+      - name: Pruefen
+        run: |
+          node tools/validate.mjs
+          node tools/test-saeubern.mjs
+
+      # Was im Zip landet, ist genau das, was tools/deploy.ps1 auch auf den
+      # eigenen Server schiebt. Werkzeuge gehoeren ins Repository, nicht in die
+      # Installation.
+      - name: Modularchiv bauen
+        run: |
+          zip -r ./module.zip             module.json LICENSE README.md CHANGELOG.md             scripts styles lang assets
+
+      # Der Release-Text ist der Abschnitt dieser Version, nicht die ganze Datei.
+      - name: Release-Text herausschneiden
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          VERSION="${VERSION#v}" python3 .github/scripts/release_notes.py
+
+      - name: Release anlegen
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            module.json
+            module.zip
+          tag_name: ${{ github.ref_name }}
+          name: ${{ github.ref_name }}
+          body_path: release-notes.md
+          draft: false
+          prerelease: false
+
+      # Ohne diesen Schritt bekommt niemand das Update angeboten.
+      - name: Foundry Bescheid geben
+        uses: cs96and/FoundryVTT-release-package@v1
+        with:
+          package-token: ${{ secrets.PACKAGE_TOKEN }}
+          manifest-url: https://github.com/Niclasp1501/ninjos-journal-atlas/releases/download/${{ github.ref_name }}/module.json
+          notes-url: https://github.com/Niclasp1501/ninjos-journal-atlas/releases/tag/${{ github.ref_name }}

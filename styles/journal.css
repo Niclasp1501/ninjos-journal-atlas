@@ -1,0 +1,744 @@
+/*
+ * Ninjo's Journal Atlas: Gestaltung der Blöcke.
+ *
+ * Gilt in der gerenderten Seite und im Editor gleichermaßen, weil beide
+ * dasselbe HTML zeigen. Farben kommen aus ninjo-marke.css; die Blöcke legen
+ * ihre eigenen Rollen (--nja-flaeche, --nja-tinte, --nja-kante) darüber, damit
+ * das dunkle Thema nur diese drei neu setzen muss.
+ *
+ * Schlichte Vorleseblöcke stehen unter `.nja-gestaltung` (Klasse am body,
+ * abschaltbar in den Einstellungen). Ohne sie bleibt `section.readaloud`, wie
+ * es fremde Regeln zeichnen, etwa Monk's Enhanced Journal. Unsere Regeln sind
+ * spezifischer als die von MEJ (0,2,1 gegen 0,1,1) und setzen dessen
+ * Punktreihen in ::before und ::after zurück; es liegen also nie zwei
+ * Gestaltungen übereinander.
+ */
+
+/* ── Rollen, hell ──────────────────────────────────────────────────── */
+
+.nja-gestaltung section.readaloud,
+section.readaloud.nj-dialog,
+section.readaloud.nj-schrift,
+section.nj-kopf {
+  --nja-flaeche: #f6efdf;          /* Pergament, eine Spur dunkler als das Fenster */
+  --nja-tinte: #2b2116;            /* warmes Fast-Schwarz */
+  --nja-kante: var(--ninjo-akzent);
+  --nja-rand: rgb(139 0 0 / 16%);
+  --nja-symbol: var(--ninjo-marke);
+}
+
+/* ── Rollen, dunkel: erst das Thema der Oberfläche, dann das des Fensters ── */
+
+.theme-dark section.readaloud,
+.theme-dark section.nj-kopf,
+.themed.theme-dark section.readaloud,
+.themed.theme-dark section.nj-kopf {
+  --nja-flaeche: #1e1912;
+  --nja-tinte: #f3ece0;
+  --nja-rand: #3b3227;
+  --nja-symbol: var(--ninjo-akzent);
+}
+.themed.theme-light section.readaloud,
+.themed.theme-light section.nj-kopf {
+  --nja-flaeche: #f6efdf;
+  --nja-tinte: #2b2116;
+  --nja-rand: rgb(139 0 0 / 16%);
+  --nja-symbol: var(--ninjo-marke);
+}
+
+/* ── Vorlesen ──────────────────────────────────────────────────────── */
+
+.nja-gestaltung section.readaloud,
+section.readaloud.nj-dialog,
+section.readaloud.nj-schrift {
+  position: relative;
+  width: auto;
+  margin: 0.75rem 0;
+  padding: 0.55rem 0.9rem 0.55rem 2.3rem;
+  background: var(--nja-flaeche);
+  border: none;
+  border-left: 4px solid var(--nja-kante);
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px var(--nja-rand);
+  color: var(--nja-tinte);
+}
+
+/* Das Symbol oben links: Vorlesetext erkennt man auch im Ausdruck und auf dem
+   Tablet auf den ersten Blick. */
+.nja-gestaltung section.readaloud::before,
+section.readaloud.nj-dialog::before,
+section.readaloud.nj-schrift::before {
+  content: "\f5da";                           /* book-open-reader */
+  position: absolute;
+  left: 0.7rem;
+  top: 0.65rem;
+  width: auto;
+  height: auto;
+  background: none;
+  font-family: var(--font-awesome, "Font Awesome 7 Pro");
+  font-weight: 900;
+  font-size: 0.95em;
+  line-height: 1;
+  color: var(--nja-symbol);
+  opacity: 0.8;
+}
+
+/* MEJ zeichnet in ::after eine zweite Punktreihe. Weg damit. */
+.nja-gestaltung section.readaloud::after,
+section.readaloud.nj-dialog::after,
+section.readaloud.nj-schrift::after {
+  content: none;
+  display: none;
+}
+
+.nja-gestaltung section.readaloud > :first-child,
+section.readaloud.nj-dialog > :first-child,
+section.readaloud.nj-schrift > :first-child { margin-top: 0; }
+.nja-gestaltung section.readaloud > :last-child,
+section.readaloud.nj-dialog > :last-child,
+section.readaloud.nj-schrift > :last-child { margin-bottom: 0; }
+
+/* 5etools-Importe tragen ihr eigenes Markup. Gleiche Optik, Text unberührt. */
+.nja-gestaltung div.rd__b-inset--readaloud {
+  --nja-flaeche: #f6efdf;
+  --nja-tinte: #2b2116;
+  margin: 0.75rem 0;
+  padding: 0.55rem 0.9rem;
+  background: var(--nja-flaeche);
+  border: none;
+  border-left: 4px solid var(--ninjo-akzent);
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgb(139 0 0 / 16%);
+  color: var(--nja-tinte);
+}
+.nja-gestaltung.theme-dark div.rd__b-inset--readaloud,
+.nja-gestaltung .themed.theme-dark div.rd__b-inset--readaloud {
+  --nja-flaeche: #1e1912;
+  --nja-tinte: #f3ece0;
+}
+
+/* ── Dialog: der Sprecher als Kopf ─────────────────────────────────── */
+
+section.readaloud.nj-dialog { padding-left: 0.9rem; }
+
+section.readaloud.nj-dialog::before {
+  content: attr(data-nj-stimme);
+  position: static;
+  display: block;
+  margin: 0 0 0.25rem;
+  font-family: var(--ninjo-schrift);
+  font-weight: 700;
+  font-size: 0.85em;
+  letter-spacing: 0.02em;
+  color: var(--nja-symbol);
+  opacity: 1;
+}
+
+/* ── Schriftstück: Aushang, Brief, Testament ───────────────────────── */
+
+section.readaloud.nj-schrift {
+  padding: 1.6rem 1.4rem 1rem;
+  border-left: none;
+  border-top: 3px double var(--nja-kante);
+  border-bottom: 3px double var(--nja-kante);
+  background-image: var(--ninjo-faser);
+  font-style: italic;
+}
+
+section.readaloud.nj-schrift::before {
+  content: var(--nja-text-schrift, "Schriftstück");
+  left: 50%;
+  top: 0.35rem;
+  transform: translateX(-50%);
+  font-family: var(--ninjo-schrift);
+  font-style: normal;
+  font-weight: 700;
+  font-size: 0.7em;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+
+/* ── Für dich: Foundrys Geheimblock mit Beschriftung ──────────────── */
+
+section.secret.nj-hinweis::before {
+  content: var(--nja-text-hinweis, "Für dich");
+  display: block;
+  margin: 0 0 0.2rem;
+  font-weight: 700;
+  font-size: 0.72em;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  opacity: 0.75;
+}
+
+/* ── Szenenkopf: kompakte Leiste statt fetter Zeilen ──────────────── */
+
+section.nj-kopf {
+  margin: 0 0 0.9rem;
+  padding: 0.45rem 0.8rem;
+  background: var(--nja-flaeche);
+  border: 1px solid var(--nja-rand);
+  border-top: 3px solid var(--ninjo-marke);
+  border-radius: 3px;
+  color: var(--nja-tinte);
+  font-size: 0.92em;
+}
+
+section.nj-kopf > p { margin: 0.15rem 0; }
+section.nj-kopf > p > strong:first-child {
+  display: inline-block;
+  min-width: 6.5em;
+  color: var(--nja-symbol);
+}
+
+/* ── Menü ──────────────────────────────────────────────────────────── */
+
+/* Name für Bildschirmleser, unsichtbar für alle anderen (Regel 6). */
+.nja-nur-vorlesbar {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Druck: Vorlesetext bleibt erkennbar, auch schwarzweiß ────────── */
+
+@media print {
+  .nja-gestaltung section.readaloud,
+  section.readaloud.nj-dialog,
+  section.readaloud.nj-schrift {
+    box-shadow: none;
+    border-left: 4px solid #000;
+    background: none;
+  }
+}
+
+/* ══ Leiste im Journalfenster ══════════════════════════════════════ */
+
+.nja-leiste {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 5px 10px;
+  border-top: 1px solid var(--ninjo-akzent);
+  border-bottom: 1px solid var(--ninjo-rand);
+  background: var(--ninjo-leiste);
+  color: var(--ninjo-text);
+  font-family: var(--ninjo-schrift);
+  font-size: 0.82rem;
+}
+.themed.theme-dark .nja-leiste,
+.themed.theme-dark .nja-verweisliste {
+  --ninjo-leiste: #241d15;
+  --ninjo-flaeche: #1e1912;
+  --ninjo-rand: #3b3227;
+  --ninjo-text: #f3ece0;
+  --ninjo-text-blass: #b8ab98;
+  --ninjo-akzent-text: #e6c65c;
+}
+.nja-luecke { flex: 1 1 auto; }
+
+.nja-knopf {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+  width: auto;
+  min-height: 28px;
+  margin: 0;
+  padding: 2px 9px;
+  border: 1px solid var(--ninjo-rand);
+  border-radius: 14px;
+  background: var(--ninjo-flaeche);
+  color: var(--ninjo-text);
+  font: inherit;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.nja-knopf:hover, .nja-knopf:focus-visible {
+  border-color: var(--ninjo-akzent);
+  box-shadow: 0 0 0 1px var(--ninjo-akzent);
+  outline: none;
+}
+.nja-knopf i { color: var(--ninjo-akzent-text); margin: 0; }
+.nja-knopf.nja-an, .nja-knopf[aria-pressed="true"] {
+  background: var(--ninjo-marke);
+  border-color: var(--ninjo-akzent);
+  color: var(--ninjo-auf-marke);
+}
+.nja-knopf.nja-an i, .nja-knopf[aria-pressed="true"] i { color: var(--ninjo-akzent); }
+.nja-knopf.nja-warnung { border-color: var(--ninjo-marke); color: var(--ninjo-marke); }
+.nja-knopf.nja-warnung i { color: var(--ninjo-marke); }
+.themed.theme-dark .nja-knopf.nja-warnung, .themed.theme-dark .nja-knopf.nja-warnung i { color: #ff9c8a; border-color: #ff9c8a; }
+
+/* Status: eine Pille, deren Farbe den Zustand trägt. */
+.nja-status {
+  --nja-status: var(--ninjo-text-blass);
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  border: 1px solid var(--nja-status);
+  border-left-width: 6px;
+  border-radius: 4px;
+  background: var(--ninjo-flaeche);
+  color: var(--ninjo-text);
+}
+.nja-status select {
+  width: auto;
+  height: 26px;
+  margin: 0;
+  padding: 0 4px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.nja-status-fest { min-height: 0; padding: 1px 7px; font-size: 0.78rem; white-space: nowrap; }
+.nja-status-draft    { --nja-status: #7a6ff0; }
+.nja-status-ready    { --nja-status: #2e8b57; }
+.nja-status-played   { --nja-status: #b8860b; }
+.nja-status-outdated { --nja-status: #8B0000; }
+
+.nja-verweisliste {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  max-height: 35%;
+  overflow-y: auto;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--ninjo-rand);
+  background: var(--ninjo-flaeche);
+  color: var(--ninjo-text);
+  font-size: 0.85rem;
+}
+.nja-verweisliste[hidden] { display: none; }
+.nja-spalte { flex: 1 1 200px; min-width: 0; }
+.nja-spalte h4 { margin: 0 0 4px; border: none; font-size: 0.8rem; font-weight: 700; color: var(--ninjo-akzent-text); }
+.nja-spalte ul { margin: 0; padding: 0; list-style: none; }
+.nja-spalte li { margin: 1px 0; overflow-wrap: anywhere; }
+.nja-spalte a { cursor: pointer; }
+.nja-spalte a:hover { text-shadow: none; text-decoration: underline; }
+.nja-spalte code { font-size: 0.75rem; }
+.nja-spalte h5 { margin: 6px 0 2px; border: none; font-size: 0.74rem; font-weight: 700; color: var(--ninjo-text-blass); text-transform: uppercase; letter-spacing: 0.04em; }
+.nja-spalte .nja-zahl { font-weight: 400; color: var(--ninjo-text-blass); }
+.nja-leer { margin: 0; color: var(--ninjo-text-blass); font-style: italic; list-style: none; }
+
+/* ══ Vorlesemodus ══════════════════════════════════════════════════ */
+
+.nja-lesemodus .journal-page-content > :not(.readaloud):not(.rd__b-inset--readaloud):not(:has(.readaloud, .rd__b-inset--readaloud)),
+.nja-lesemodus .journal-page-header {
+  opacity: 0.22;
+  transition: opacity 0.15s;
+}
+.nja-lesemodus .journal-page-content > :not(.readaloud):hover { opacity: 0.85; }
+.nja-lesemodus .journal-entry-pages :is(section.readaloud, div.rd__b-inset--readaloud) {
+  font-size: 1.25em;
+  line-height: 1.55;
+  cursor: pointer;
+}
+.nja-lesemodus .journal-entry-pages :is(section.readaloud, div.rd__b-inset--readaloud).nja-aktuell {
+  outline: 2px solid var(--ninjo-akzent);
+  outline-offset: 3px;
+}
+.nja-lesemodus .journal-entry-pages :is(section.readaloud, div.rd__b-inset--readaloud).nja-gelesen {
+  opacity: 0.45;
+  border-left-color: #2e8b57;
+}
+.nja-lesemodus .journal-entry-pages .nja-gelesen::before { content: "\f00c"; color: #2e8b57; }
+
+/* ══ Als Text kopieren ═════════════════════════════════════════════ */
+
+button.nja-kopieren {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 26px;
+  height: 26px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  line-height: 1;
+  opacity: 0;
+  cursor: pointer;
+}
+:is(section.readaloud, div.rd__b-inset--readaloud) { position: relative; }
+:is(section.readaloud, div.rd__b-inset--readaloud):hover > .nja-kopieren,
+button.nja-kopieren:focus-visible { opacity: 0.8; }
+button.nja-kopieren:hover { opacity: 1; border-color: var(--ninjo-akzent); box-shadow: none; }
+@media (hover: none) { button.nja-kopieren { opacity: 0.55; } }
+@media print { .nja-kopieren, .nja-leiste, .nja-verweisliste { display: none !important; } }
+
+/* ══ Marken im Journalverzeichnis ══════════════════════════════════ */
+
+.nja-marke { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 4px; margin: 0 6px 0 4px; }
+.nja-marke-stern { color: var(--ninjo-akzent); font-size: 0.75em; }
+.nja-punkt { --nja-status: currentColor; width: 9px; height: 9px; border-radius: 50%; background: var(--nja-status); }
+
+/* ══ Fenster „Übersicht“ ═══════════════════════════════════════════ */
+
+.nja-uebersicht .window-content { padding: 0; overflow: hidden; }
+.nja-uebersicht.theme-dark, .theme-dark .nja-uebersicht:not(.theme-light) {
+  --ninjo-grund: #14100c; --ninjo-flaeche: #1e1912; --ninjo-leiste: #241d15; --ninjo-rand: #3b3227;
+  --ninjo-text: #f3ece0; --ninjo-text-blass: #b8ab98; --ninjo-akzent-text: #e6c65c;
+}
+.nja-ue {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--ninjo-grund);
+  color: var(--ninjo-text);
+  font-family: var(--ninjo-schrift);
+}
+.nja-ue-kopf {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 2px solid var(--ninjo-akzent);
+  background: var(--ninjo-leiste);
+}
+.nja-ue-suche {
+  display: flex;
+  flex: 1 1 240px;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--ninjo-rand);
+  border-radius: 18px;
+  background: var(--ninjo-flaeche);
+}
+.nja-ue-suche i { color: var(--ninjo-akzent-text); }
+.nja-ue-suche input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 34px;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+  color: var(--ninjo-text);
+  font: inherit;
+}
+.nja-ue-filter { flex: 0 0 auto; width: auto; height: 36px; color: var(--ninjo-text); background: var(--ninjo-flaeche); border: 1px solid var(--ninjo-rand); }
+.nja-ue-kopf .nja-knopf { min-height: 36px; }
+.nja-ue-koerper { display: flex; flex: 1 1 auto; min-height: 0; }
+.nja-ue-seite {
+  flex: 0 0 250px;
+  overflow-y: auto;
+  padding: 10px 12px;
+  border-right: 1px solid var(--ninjo-rand);
+  background: var(--ninjo-leiste);
+}
+.nja-ue-haupt { flex: 1 1 auto; min-width: 0; overflow-y: auto; padding: 8px 12px 14px; }
+.nja-ue h3 {
+  margin: 0 0 6px;
+  padding: 0 0 3px;
+  border: none;
+  border-bottom: 1px solid var(--ninjo-rand);
+  color: var(--ninjo-marke);
+  font-family: var(--ninjo-schrift);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.nja-uebersicht.theme-dark .nja-ue h3, .theme-dark .nja-uebersicht:not(.theme-light) .nja-ue h3 { color: var(--ninjo-akzent-text); }
+.nja-ue h3 i { color: var(--ninjo-akzent-text); }
+.nja-ue-seite section + section { margin-top: 16px; }
+.nja-ue ul { margin: 0; padding: 0; list-style: none; }
+.nja-ue-zahl { margin: 0 0 6px; color: var(--ninjo-text-blass); font-size: 0.8rem; }
+.nja-ue-eintrag { border-bottom: 1px solid var(--ninjo-rand); }
+.nja-ue-seite .nja-ue-eintrag { border-bottom: none; }
+.nja-ue-zeile { display: flex; align-items: center; gap: 6px; min-height: 34px; }
+.nja-ue-zeile:hover { background: color-mix(in srgb, var(--ninjo-akzent) 12%, transparent); }
+.nja-ue-name { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; padding: 3px 0; cursor: pointer; color: var(--ninjo-text); }
+.nja-ue-name:hover { text-shadow: none; }
+.nja-ue-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.nja-ue-name small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ninjo-text-blass); font-size: 0.74rem; }
+.nja-ue-angaben { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 10px; color: var(--ninjo-text-blass); font-size: 0.78rem; white-space: nowrap; }
+.nja-ue-warn { color: var(--ninjo-marke); font-weight: 700; }
+.nja-uebersicht.theme-dark .nja-ue-warn, .theme-dark .nja-uebersicht:not(.theme-light) .nja-ue-warn { color: #ff9c8a; }
+button.nja-stern {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ninjo-text-blass);
+  cursor: pointer;
+}
+button.nja-stern.nja-an, button.nja-stern:hover { color: var(--ninjo-akzent); }
+.nja-ue ul.nja-ue-treffer { margin: 0 0 6px 34px; font-size: 0.82rem; }
+.nja-ue-treffer li { margin: 2px 0; }
+.nja-ue-treffer a { cursor: pointer; font-weight: 600; color: var(--ninjo-text); }
+.nja-ue-auszug { display: block; color: var(--ninjo-text-blass); overflow-wrap: anywhere; }
+.nja-ue-auszug mark { background: color-mix(in srgb, var(--ninjo-akzent) 45%, transparent); color: inherit; padding: 0 1px; }
+.nja-ue .nja-leer { padding: 4px 0; font-size: 0.82rem; }
+@media (max-width: 700px) {
+  .nja-ue-koerper { flex-direction: column; }
+  .nja-ue-seite { flex: 0 0 auto; max-height: 35%; border-right: none; border-bottom: 1px solid var(--ninjo-rand); }
+}
+
+/* ══ Rückverweise am Seitenende ════════════════════════════════════ */
+
+.nja-rueckverweise {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 0.9rem 0 0.4rem;
+  padding: 6px 0 0;
+  border-top: 1px solid var(--ninjo-rand);
+  font-family: var(--ninjo-schrift);
+  font-size: 0.82rem;
+}
+.nja-rv-titel { font-weight: 700; opacity: 0.75; }
+.nja-rv-titel i { color: var(--ninjo-akzent-text); }
+a.nja-rv {
+  padding: 1px 8px;
+  border: 1px solid var(--ninjo-rand);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ninjo-akzent) 10%, transparent);
+  cursor: pointer;
+}
+a.nja-rv:hover { border-color: var(--ninjo-akzent); text-shadow: none; }
+.nja-lesemodus .nja-rueckverweise { opacity: 0.22; }
+@media print { .nja-rueckverweise { display: none; } }
+
+/* ── Der Atlas als Arbeitsfenster: Reiter, Baum, angedockte Journale ─ */
+
+.nja-ue-rechts { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; min-height: 0; }
+.nja-ue-rechts.nja-journal-vorn > .nja-ue-haupt { display: none; }
+.nja-ue-rechts:not(.nja-journal-vorn) > .nja-buehne { display: none; }
+
+.nja-reiter {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 2px;
+  overflow-x: auto;
+  padding: 4px 6px 0;
+  border-bottom: 2px solid var(--ninjo-akzent);
+  background: var(--ninjo-leiste);
+  scrollbar-width: thin;
+}
+.nja-reiter-tab {
+  display: inline-flex;
+  flex: 0 1 200px;
+  align-items: center;
+  min-width: 90px;
+  max-width: 220px;
+  border: 1px solid var(--ninjo-rand);
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  background: var(--ninjo-grund);
+  color: var(--ninjo-text);
+}
+.nja-reiter-tab:first-child { flex: 0 0 auto; min-width: 0; }
+.nja-reiter-tab.nja-an { background: var(--ninjo-marke); border-color: var(--ninjo-akzent); color: var(--ninjo-auf-marke); }
+.nja-reiter-tab button {
+  width: auto;
+  min-height: var(--ninjo-tippziel, 32px);
+  height: 32px;
+  margin: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.nja-reiter-tab [role="tab"] {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 8px;
+  font-weight: 600;
+}
+.nja-reiter-tab [role="tab"] span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nja-reiter-tab [role="tab"] i { color: var(--ninjo-akzent); }
+.nja-reiter-tab:not(.nja-an) [role="tab"] i { color: var(--ninjo-akzent-text); }
+.nja-reiter-x { flex: 0 0 26px; padding: 0; opacity: 0.6; }
+.nja-reiter-x:hover, .nja-reiter-x:focus-visible { opacity: 1; }
+.nja-reiter-x i { margin: 0; font-size: 0.78rem; }
+
+.nja-buehne { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); flex: 1 1 auto; min-width: 0; min-height: 0; overflow: hidden; }
+/* Foundrys Journalfenster, an die Bühne gehängt: füllt sie ganz, ohne eigenen Rahmen.
+   Foundry schreibt Lage und Größe als Inline-Stil; hier gilt die Bühne. */
+.application.nja-angedockt {
+  position: relative !important;
+  inset: auto !important;
+  grid-area: 1 / 1;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  transform: none !important;
+  z-index: auto !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+.application.nja-angedockt:not(.nja-vorn) { display: none !important; }
+/* Bis das Fenster an der Bühne hängt, bleibt es unsichtbar, statt kurz frei zu schweben. */
+body > .application.nja-angedockt { visibility: hidden; }
+.application.nja-angedockt > .window-resize-handle { display: none; }
+.application.nja-angedockt > .window-header { cursor: default; }
+.application.nja-angedockt > .window-header [data-action="close"] { display: none; }
+
+.nja-ue-baum details > ul { margin-left: 8px; padding-left: 8px; border-left: 1px solid var(--ninjo-rand); }
+.nja-ordner > summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+.nja-ordner > summary::-webkit-details-marker { display: none; }
+.nja-ordner > summary i { color: var(--ninjo-akzent-text); }
+.nja-ordner[open] > summary i::before { content: "\f07c"; }
+.nja-baum-eintrag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 0 4px;
+  border-radius: 3px;
+  color: var(--ninjo-text);
+  cursor: pointer;
+}
+.nja-baum-eintrag span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nja-baum-eintrag i { flex: 0 0 auto; opacity: 0.6; font-size: 0.8rem; }
+.nja-baum-eintrag:hover { background: color-mix(in srgb, var(--ninjo-akzent) 14%, transparent); }
+.nja-baum-eintrag.nja-offen { font-weight: 700; }
+.nja-baum-eintrag.nja-offen i { opacity: 1; color: var(--ninjo-akzent-text); }
+
+/* ── Zeigen ───────────────────────────────────────────────────────── */
+
+.nja-bildflaeche { position: relative; }
+.nja-bild-zeigen {
+  position: absolute;
+  z-index: 2;
+  width: 32px;
+  height: 32px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--ninjo-akzent);
+  border-radius: 50%;
+  background: var(--ninjo-marke);
+  color: var(--ninjo-auf-marke);
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 40%);
+}
+.nja-bild-zeigen[hidden] { display: none; }
+.nja-bild-zeigen i { margin: 0; color: var(--ninjo-akzent); }
+.nja-lesemodus .nja-bild-zeigen { display: none; }
+@media print { .nja-bild-zeigen { display: none; } }
+
+.nja-zeigen fieldset { display: flex; flex-direction: column; gap: 4px; margin: 0 0 10px; padding: 6px 10px 8px; }
+.nja-zeigen fieldset label { display: flex; align-items: center; gap: 8px; min-height: 28px; cursor: pointer; }
+.nja-zeigen fieldset input { flex: 0 0 auto; margin: 0; }
+.nja-zeigen-fern { opacity: 0.6; }
+.nja-quest-kopf .nja-knopf { min-height: 28px; }
+
+/* ── Platz sparen: Favoritenleiste, einklappbare Spalte und Abschnitte ─ */
+
+.nja-ue-spalte { flex: 0 0 auto; padding: 0 10px; }
+.nja-ue-spalte i { margin: 0; }
+.nja-ue-favleiste {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 5px 12px;
+  border-bottom: 1px solid var(--ninjo-rand);
+  background: var(--ninjo-leiste);
+  scrollbar-width: thin;
+}
+.nja-fav-marke { flex: 0 0 auto; color: var(--ninjo-akzent-text); }
+.nja-fav-chip {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  max-width: 200px;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--ninjo-rand);
+  border-radius: 14px;
+  background: var(--ninjo-flaeche);
+  color: var(--ninjo-text);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.nja-fav-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nja-fav-chip:hover { border-color: var(--ninjo-akzent); }
+.nja-ue-favleiste .nja-leer { font-size: 0.82rem; }
+
+.nja-ue-koerper.nja-seite-zu > .nja-ue-seite { display: none; }
+.nja-ue-abschnitt + .nja-ue-abschnitt { margin-top: 12px; }
+.nja-ue-abschnitt > summary { cursor: pointer; list-style: none; }
+.nja-ue-abschnitt > summary::-webkit-details-marker { display: none; }
+.nja-ue-abschnitt > summary h3::after {
+  content: "\25BE";
+  float: right;
+  opacity: 0.7;
+}
+.nja-ue-abschnitt:not([open]) > summary h3::after { content: "\25B8"; }
+.nja-ue-abschnitt:not([open]) > summary h3 { margin-bottom: 0; }
+
+/* Der Dialog „Zeigen“ deckt, was hinter ihm liegt. */
+.application.nja-zeigen .window-content { background: var(--ninjo-grund); color: var(--ninjo-text); }
+
+/* Der Griff am Rand der Seitenspalte: klappt sie nach links weg und holt sie zurück. */
+.nja-ue-griff {
+  flex: 0 0 18px;
+  width: 18px;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-right: 1px solid var(--ninjo-rand);
+  border-radius: 0;
+  background: var(--ninjo-leiste);
+  color: var(--ninjo-akzent-text);
+  cursor: pointer;
+}
+.nja-ue-griff:hover, .nja-ue-griff:focus-visible { background: var(--ninjo-marke); color: var(--ninjo-akzent); box-shadow: none; }
+.nja-ue-griff i { margin: 0; font-size: 0.75rem; transition: transform 0.15s; }
+.nja-seite-zu > .nja-ue-griff i { transform: rotate(180deg); }
+.nja-ue-seite { border-right: none; }

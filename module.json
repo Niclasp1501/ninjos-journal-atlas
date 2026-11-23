@@ -1,0 +1,54 @@
+{
+  "id": "ninjos-journal-atlas",
+  "title": "Ninjo's Journal Atlas",
+  "description": "A better home for Foundry's journals, without replacing them. Journals open as tabs in one Atlas window with favorites, recently opened journals, a folder tree and a full text search. The editor gets read-aloud text (button, Ctrl+Alt+V or >> at the start of a line), dialogue, handouts, GM-only notes and scene headers. Every journal shows its links in and out and warns about broken ones, reopens where you left it, and a scene link views or activates the scene for the GM. Everything it writes is plain HTML and stays readable without the module.",
+  "version": "14.2612.1",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14"
+  },
+  "authors": [
+    {
+      "name": "Ninjo",
+      "discord": "n1nj0"
+    }
+  ],
+  "esmodules": [
+    "scripts/main.js"
+  ],
+  "styles": [
+    "styles/ninjo-marke.css",
+    "styles/journal.css"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    },
+    {
+      "lang": "de",
+      "name": "Deutsch",
+      "path": "lang/de.json"
+    }
+  ],
+  "license": "https://github.com/Niclasp1501/ninjos-journal-atlas/blob/main/LICENSE",
+  "flags": {
+    "hotReload": {
+      "extensions": [
+        "json",
+        "css"
+      ],
+      "paths": [
+        "lang",
+        "styles"
+      ]
+    }
+  },
+  "readme": "https://github.com/Niclasp1501/ninjos-journal-atlas/blob/main/README.md",
+  "changelog": "https://github.com/Niclasp1501/ninjos-journal-atlas/blob/main/CHANGELOG.md",
+  "bugs": "https://github.com/Niclasp1501/ninjos-journal-atlas/issues",
+  "url": "https://github.com/Niclasp1501/ninjos-journal-atlas",
+  "manifest": "https://github.com/Niclasp1501/ninjos-journal-atlas/releases/latest/download/module.json",
+  "download": "https://github.com/Niclasp1501/ninjos-journal-atlas/releases/latest/download/module.zip"
+}
